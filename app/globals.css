@@ -1,42 +1,79 @@
 @import "tailwindcss";
 
-@theme {
-  --color-obsidian: #0A0A0A;
-  --color-amber: #FF8C00;
-  --color-fire: #FF4500;
-  --color-gold: #FFD700;
-  --color-slate-light: #CBD5E1;
-  --color-glass: rgba(255, 255, 255, 0.04);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+/* Override dark: variant to use .dark class instead of media query */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Design tokens ─── */
+:root {
+  --amber: #FF8C00;
+  --fire: #FF4500;
+  --gold: #FFD700;
+
+  /* Light mode */
+  --bg: #F8F7F5;
+  --bg-2: #FFFFFF;
+  --bg-card: rgba(255,255,255,0.9);
+  --text-1: #111827;
+  --text-2: #6B7280;
+  --border: rgba(0,0,0,0.08);
+  --glass-bg: rgba(255,255,255,0.85);
+  --glass-border: rgba(0,0,0,0.1);
+  --orb-opacity: 0.12;
 }
 
-* {
-  box-sizing: border-box;
+.dark {
+  --bg: #0A0A0A;
+  --bg-2: #0D0D0D;
+  --bg-card: rgba(255,255,255,0.04);
+  --text-1: #FFFFFF;
+  --text-2: #94A3B8;
+  --border: rgba(255,140,0,0.15);
+  --glass-bg: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,140,0,0.15);
+  --orb-opacity: 0.35;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
-  background-color: #0A0A0A;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--text-1);
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Custom scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #0A0A0A; }
+::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: #FF8C00; border-radius: 2px; }
 
-/* Gradient text */
+/* ─── Glass ─── */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+}
+.glass-hover {
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.glass-hover:hover {
+  background: var(--bg-2);
+  border-color: rgba(255,140,0,0.4);
+  box-shadow: 0 8px 32px rgba(255,140,0,0.08);
+  transform: translateY(-3px);
+}
+.dark .glass-hover:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* ─── Gradient text ─── */
 .gradient-text {
   background: linear-gradient(135deg, #FF8C00, #FFD700);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-
 .gradient-text-fire {
   background: linear-gradient(135deg, #FFD700, #FF8C00, #FF4500);
   -webkit-background-clip: text;
@@ -44,109 +81,103 @@ body {
   background-clip: text;
 }
 
-/* Glass card */
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 140, 0, 0.15);
-}
+/* ─── Glow ─── */
+.glow-amber { box-shadow: 0 0 20px rgba(255,140,0,0.3), 0 0 60px rgba(255,140,0,0.1); }
+.glow-text  { text-shadow: 0 0 30px rgba(255,215,0,0.4); }
 
-.glass-hover {
-  transition: all 0.3s ease;
-}
-.glass-hover:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 140, 0, 0.4);
-  transform: translateY(-2px);
-}
-
-/* Glow */
-.glow-amber {
-  box-shadow: 0 0 20px rgba(255, 140, 0, 0.3), 0 0 60px rgba(255, 140, 0, 0.1);
-}
-
-.glow-text {
-  text-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
-}
-
-/* Grid overlay */
+/* ─── Grid overlay ─── */
 .grid-overlay {
   background-image:
-    linear-gradient(rgba(255, 140, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 140, 0, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(255,140,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,140,0,0.04) 1px, transparent 1px);
   background-size: 60px 60px;
 }
+.dark .grid-overlay {
+  background-image:
+    linear-gradient(rgba(255,140,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,140,0,0.05) 1px, transparent 1px);
+}
 
-/* Orb */
+/* ─── Orb ─── */
 .orb {
   border-radius: 50%;
   filter: blur(80px);
   position: absolute;
   pointer-events: none;
+  opacity: var(--orb-opacity);
 }
 
-/* Floating animation */
+/* ─── Keyframes ─── */
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-14px); }
+  0%,100% { transform: translateY(0); }
+  50%       { transform: translateY(-14px); }
 }
 .float { animation: float 5s ease-in-out infinite; }
 
-/* Pulse glow */
 @keyframes pulseGlow {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.65; }
+  0%,100% { opacity: var(--orb-opacity); }
+  50%      { opacity: calc(var(--orb-opacity) * 1.6); }
 }
 .pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
 
-/* Marquee */
 @keyframes marquee {
-  0% { transform: translateX(0); }
+  0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 .marquee-inner { animation: marquee 28s linear infinite; }
 
-/* Border gradient */
-@keyframes borderSpin {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes shimmer {
+  0%   { transform: translateX(-100%) skewX(-12deg); }
+  100% { transform: translateX(200%) skewX(-12deg); }
 }
-.animated-border {
-  background: linear-gradient(270deg, #FF8C00, #FFD700, #FF4500, #FFD700);
-  background-size: 400% 400%;
-  animation: borderSpin 4s ease infinite;
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transform: translateX(-100%) skewX(-12deg);
 }
+.shimmer:hover::after { animation: shimmer 0.7s ease; }
 
-/* Cursor */
+/* ─── Clip-path reveal ─── */
+.clip-reveal {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.clip-reveal.revealed { clip-path: inset(0 0 0% 0); }
+
+/* ─── Cursor ─── */
 .cursor-dot {
-  width: 8px;
-  height: 8px;
+  width: 8px; height: 8px;
   background: #FFD700;
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
   z-index: 9999;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
 }
 .cursor-ring {
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(255, 140, 0, 0.6);
+  width: 32px; height: 32px;
+  border: 1.5px solid rgba(255,140,0,0.6);
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
   z-index: 9998;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
   transition: all 0.12s ease;
 }
 
-/* Accordion */
-.accordion-content {
-  overflow: hidden;
-  transition: max-height 0.35s ease;
-}
-
-/* Section padding */
+/* ─── Section padding ─── */
 .section-pad { padding: 5rem 0; }
 @media (max-width: 768px) { .section-pad { padding: 3.5rem 0; } }
+
+/* ─── Theme transition ─── */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+}
+/* But don't slow down motion/transform transitions */
+*[style*="transform"], *[class*="motion"] {
+  transition-property: transform, opacity;
+}
